@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Code Quest 🌟</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#7ec8ff">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+  html,body { height:100%; overflow:hidden; font-family:-apple-system,'Segoe UI',Roboto,'Comic Sans MS',sans-serif; }
+  body { background:linear-gradient(160deg,#7ec8ff 0%,#b8e8c8 100%); }
+  .screen { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; }
+  .screen.active { display:flex; }
+
+  /* ---------- HOME ---------- */
+  #home { justify-content:center; gap:3vmin; }
+  .title { font-size:9vmin; font-weight:900; color:#fff; text-shadow:0 .8vmin 0 rgba(0,0,0,.18); letter-spacing:.5vmin; }
+  .title .spark { display:inline-block; animation:bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-1.5vmin)} }
+  .hero { font-size:16vmin; animation:bob 2s ease-in-out infinite; cursor:pointer; }
+  .bigbtn { font-size:6.5vmin; font-weight:900; padding:2.5vmin 9vmin; border:none; border-radius:6vmin;
+    background:linear-gradient(180deg,#ffd23f,#ff9f1c); color:#7a3b00; box-shadow:0 1.2vmin 0 #d97b00;
+    cursor:pointer; transition:transform .08s; }
+  .bigbtn:active { transform:translateY(.8vmin); box-shadow:0 .4vmin 0 #d97b00; }
+  .subbtn { font-size:3.6vmin; font-weight:800; padding:1.6vmin 5vmin; border:none; border-radius:5vmin;
+    background:#ffffffcc; color:#2a6f97; box-shadow:0 .7vmin 0 #ffffff66; cursor:pointer; }
+  .homestats { display:flex; gap:5vmin; font-size:4.5vmin; font-weight:900; color:#fff; text-shadow:0 .3vmin .6vmin rgba(0,0,0,.25); }
+
+  /* ---------- SKIN PICKER ---------- */
+  #skins .panel, #parent .panel { background:#ffffffee; border-radius:4vmin; padding:4vmin; max-width:92vmin; width:92%; max-height:80%; overflow-y:auto; }
+  .skinrow { display:flex; flex-wrap:wrap; gap:3vmin; justify-content:center; margin-top:3vmin; }
+  .skin { font-size:11vmin; width:18vmin; height:18vmin; display:flex; align-items:center; justify-content:center;
+    background:#eaf6ff; border-radius:3vmin; border:1vmin solid transparent; cursor:pointer; position:relative; }
+  .skin.sel { border-color:#ff9f1c; background:#fff3d6; }
+  .skin.locked { filter:grayscale(1); opacity:.55; }
+  .skin .price { position:absolute; bottom:.5vmin; right:1vmin; font-size:3vmin; font-weight:900; color:#2a6f97; }
+  h2.paneltitle { font-size:5.5vmin; color:#2a6f97; text-align:center; }
+
+  /* ---------- MAP ---------- */
+  #map { padding:3vmin; gap:2.5vmin; overflow-y:auto; justify-content:flex-start; }
+  .world { width:min(92vw,100vmin); border-radius:4vmin; padding:3vmin; display:flex; flex-direction:column; gap:2vmin;
+    box-shadow:0 .8vmin 2vmin rgba(0,0,0,.15); }
+  .world.locked { filter:grayscale(.85); opacity:.75; }
+  .whead { display:flex; align-items:center; gap:3vmin; }
+  .wemoji { font-size:9vmin; }
+  .wname { font-size:5vmin; font-weight:900; color:#fff; text-shadow:0 .3vmin 0 rgba(0,0,0,.2); }
+  .wconcept { font-size:3.2vmin; font-weight:700; color:#ffffffd9; }
+  .wlock { margin-left:auto; font-size:4vmin; font-weight:900; color:#fff; background:rgba(0,0,0,.25); padding:1vmin 2.5vmin; border-radius:3vmin; }
+  .lvlrow { display:flex; flex-wrap:wrap; gap:1.8vmin; }
+  .lvl { width:11vmin; height:11vmin; border-radius:50%; background:#ffffffd9; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; font-weight:900; font-size:4vmin; color:#444; cursor:pointer; box-shadow:0 .5vmin 0 rgba(0,0,0,.15); }
+  .lvl .st { font-size:2.4vmin; letter-spacing:-.3vmin; }
+  .lvl.done { background:#ffe9a8; }
+  .lvl.lockedlvl { opacity:.4; pointer-events:none; }
+  .topbar { display:flex; align-items:center; gap:2.5vmin; width:100%; padding:2.5vmin 3vmin; }
+  .iconbtn { font-size:5vmin; background:#ffffffd9; border:none; border-radius:50%; width:10vmin; height:10vmin; cursor:pointer; box-shadow:0 .5vmin 0 rgba(0,0,0,.12); }
+  .stat { font-size:4.2vmin; font-weight:900; color:#fff; text-shadow:0 .3vmin .5vmin rgba(0,0,0,.3); }
+  .spacer { flex:1; }
+
+  /* ---------- GAME ---------- */
+  #game { justify-content:flex-start; }
+  #gworld { font-size:4.2vmin; font-weight:900; color:#fff; text-shadow:0 .3vmin .5vmin rgba(0,0,0,.3); }
+  #boardwrap { flex:1; display:flex; align-items:center; justify-content:center; width:100%; min-height:0; padding:0 2vmin; }
+  #board { position:relative; display:grid; gap:1vmin; padding:1.5vmin; border-radius:3vmin; box-shadow:0 1vmin 3vmin rgba(0,0,0,.2); }
+  .tile { width:var(--ts); height:var(--ts); border-radius:1.5vmin; display:flex; align-items:center; justify-content:center; font-size:calc(var(--ts)*.62); position:relative; }
+  .tile.ghost::after { content:''; position:absolute; inset:25%; border-radius:50%; background:rgba(255,255,255,.65); animation:pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{transform:scale(.8);opacity:.5} 50%{transform:scale(1.1);opacity:1} }
+  #avatar { position:absolute; font-size:calc(var(--ts)*.78); width:var(--ts); height:var(--ts); display:flex; align-items:center; justify-content:center;
+    transition:left .28s ease, top .28s ease; z-index:5; filter:drop-shadow(0 .5vmin .5vmin rgba(0,0,0,.3)); }
+  #avatar.shake { animation:shake .5s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-1.5vmin)} 40%,80%{transform:translateX(1.5vmin)} }
+  #avatar .keybadge { position:absolute; top:-15%; right:-10%; font-size:40%; }
+  .gemtile { animation:bob 1.4s ease-in-out infinite; }
+
+  /* program + palette */
+  #controls { width:100%; padding:1.5vmin 2vmin 2.5vmin; display:flex; flex-direction:column; gap:1.5vmin; background:rgba(255,255,255,.35); backdrop-filter:blur(4px); border-radius:4vmin 4vmin 0 0; }
+  #progrow { display:flex; align-items:center; gap:1.5vmin; }
+  #program { flex:1; display:flex; gap:1vmin; overflow-x:auto; padding:1vmin; background:rgba(255,255,255,.6); border-radius:2.5vmin; min-height:calc(var(--bs) + 2vmin); }
+  .slot { width:var(--bs); height:var(--bs); flex:0 0 auto; border-radius:2vmin; border:.6vmin dashed #ffffffaa; background:rgba(0,0,0,.06); }
+  .block { width:var(--bs); height:var(--bs); flex:0 0 auto; border-radius:2vmin; display:flex; align-items:center; justify-content:center;
+    font-size:calc(var(--bs)*.52); font-weight:900; cursor:pointer; box-shadow:0 .5vmin 0 rgba(0,0,0,.2); position:relative; background:#fff; }
+  .block .mult { position:absolute; bottom:-2%; right:2%; font-size:calc(var(--bs)*.30); color:#fff; background:#e63946; border-radius:1.2vmin; padding:0 .8vmin; }
+  .block.word { width:auto; min-width:var(--bs); padding:0 2vmin; font-size:calc(var(--bs)*.30); letter-spacing:.1vmin; color:#1d3557; white-space:nowrap; }
+  .block.word.keyblock { color:#fff; }
+  .tile .guessmark { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:calc(var(--ts)*.7); z-index:4; animation:bob 1s ease-in-out infinite; filter:drop-shadow(0 .4vmin .4vmin rgba(0,0,0,.4)); }
+  .tile.tappable { cursor:pointer; }
+  .block.inprog.sel { outline:.8vmin solid #e63946; }
+  .block.running { outline:.8vmin solid #06d6a0; transform:scale(1.08); }
+  .block.hintpulse { animation:pulse2 .9s infinite; }
+  @keyframes pulse2 { 0%,100%{box-shadow:0 0 0 0 #ffd23f} 50%{box-shadow:0 0 0 1.5vmin #ffd23f88} }
+  #palette { display:flex; gap:1.5vmin; justify-content:center; flex-wrap:wrap; }
+  .runbtn { font-size:calc(var(--bs)*.5); width:calc(var(--bs)*1.5); height:var(--bs); border:none; border-radius:2.5vmin; font-weight:900; cursor:pointer; box-shadow:0 .6vmin 0 rgba(0,0,0,.25); }
+  #playbtn { background:linear-gradient(180deg,#34d399,#059669); color:#fff; }
+  #resetbtn { background:#ffffffd9; }
+  #msg { text-align:center; font-size:3.6vmin; font-weight:800; color:#1d3557; min-height:4.5vmin; }
+
+  /* dialogs */
+  #overlay { position:absolute; inset:0; background:rgba(0,0,0,.45); display:none; align-items:center; justify-content:center; z-index:50; }
+  #overlay.show { display:flex; }
+  #dialog { background:#fff; border-radius:5vmin; padding:5vmin 7vmin; text-align:center; display:flex; flex-direction:column; gap:2.5vmin; align-items:center; max-width:88vw; animation:pop .3s; }
+  @keyframes pop { 0%{transform:scale(.6)} 80%{transform:scale(1.06)} 100%{transform:scale(1)} }
+  #dstars { font-size:10vmin; letter-spacing:1vmin; }
+  #dstars .dim { opacity:.25; }
+  #dtitle { font-size:6vmin; font-weight:900; color:#2a6f97; }
+  #dsub { font-size:4vmin; color:#457b9d; font-weight:700; }
+  .confetti { position:absolute; width:2vmin; height:2vmin; z-index:60; pointer-events:none; }
+  #toast { position:absolute; top:14vmin; left:50%; transform:translateX(-50%); background:#1d3557ee; color:#fff; font-size:3.8vmin; font-weight:800;
+    padding:2vmin 4vmin; border-radius:4vmin; z-index:70; display:none; }
+  .ptext { font-size:3.4vmin; color:#333; line-height:1.55; margin-top:2vmin; }
+  .ptext b { color:#2a6f97; }
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <div class="title">CODE QUEST <span class="spark">🌟</span></div>
+  <div class="hero" id="heroChar" onclick="show('skins')">🐶</div>
+  <div class="homestats"><span id="hStars">⭐ 0</span><span id="hGems">💎 0</span></div>
+  <button class="bigbtn" onclick="playAdaptive()">▶ PLAY</button>
+  <div style="display:flex;gap:3vmin">
+    <button class="subbtn" onclick="show('map')">🗺️ Map</button>
+    <button class="subbtn" onclick="show('skins')">🎁 Friends</button>
+    <button class="subbtn" onclick="show('parent')">ℹ️ Grown-ups</button>
+  </div>
+</div>
+
+<!-- SKINS -->
+<div id="skins" class="screen" style="justify-content:center">
+  <div class="panel">
+    <h2 class="paneltitle">Pick your friend! Earn 💎 to unlock more</h2>
+    <div class="skinrow" id="skinrow"></div>
+    <div style="text-align:center;margin-top:3vmin"><button class="bigbtn" style="font-size:4.5vmin" onclick="show('home')">OK!</button></div>
+  </div>
+</div>
+
+<!-- PARENT INFO -->
+<div id="parent" class="screen" style="justify-content:center">
+  <div class="panel">
+    <h2 class="paneltitle">For grown-ups 👋</h2>
+    <div class="ptext">
+      <b>Code Quest</b> teaches pre-coding skills without any reading of code. Your child builds a "program" out of arrow blocks to guide a character to its home — the same approach used by Kodable, Lightbot and codeSpark.<br><br>
+      <b>World 1 – Puppy Park:</b> Sequencing — putting instructions in order.<br>
+      <b>World 2 – Space:</b> Loops — one "×3 block" replaces three blocks (limited slots make loops necessary!).<br>
+      <b>World 3 – Ocean:</b> Debugging — a program with one wrong block must be found and fixed.<br>
+      <b>World 4 – Jungle:</b> Conditionals — "IF the door is red, THEN bring the red key."<br>
+      <b>World 5 – Word Castle:</b> Reading code — the same blocks now show words (RIGHT, DOWN ×3, RED KEY), a bridge toward real code. It also adds "predict the output" puzzles (inspired by Brilliant.org): the program is already written, and your child reads it and taps the square where the character will land — code <i>reading</i> and mental tracing, not just writing.<br><br>
+      <b>Adaptive difficulty:</b> two perfect runs in a row lets the game skip a level ahead; repeated tries trigger gentle hints (a glowing block, then a glowing path), and after 4 tries the game pre-builds half the answer so your child finishes with a win.<br><br>
+      <b>Rewards:</b> ⭐ for solving (3 = first try), 💎 collected on the path unlock new characters. Progress saves automatically on this device.
+    </div>
+    <div style="text-align:center;margin-top:3vmin"><button class="bigbtn" style="font-size:4.5vmin" onclick="show('home')">Back</button></div>
+  </div>
+</div>
+
+<!-- MAP -->
+<div id="map" class="screen">
+  <div class="topbar">
+    <button class="iconbtn" onclick="show('home')">🏠</button>
+    <div class="spacer"></div>
+    <span class="stat" id="mStars">⭐ 0</span><span class="stat" id="mGems">💎 0</span>
+  </div>
+  <div id="worlds" style="display:flex;flex-direction:column;gap:2.5vmin;align-items:center;width:100%;padding-bottom:4vmin"></div>
+</div>
+
+<!-- GAME -->
+<div id="game" class="screen">
+  <div class="topbar">
+    <button class="iconbtn" onclick="stopRun();show('map')">🗺️</button>
+    <span id="gworld"></span>
+    <div class="spacer"></div>
+    <span class="stat" id="gGems">💎 0</span>
+    <button class="iconbtn" id="mutebtn" onclick="toggleMute()">🔊</button>
+  </div>
+  <div id="boardwrap"><div id="board"></div></div>
+  <div id="msg"></div>
+  <div id="controls">
+    <div id="progrow">
+      <button class="runbtn" id="playbtn" onclick="runProgram()">▶</button>
+      <div id="program"></div>
+      <button class="runbtn" id="resetbtn" onclick="clearProgram()">🗑</button>
+    </div>
+    <div id="palette"></div>
+  </div>
+</div>
+
+<div id="overlay"><div id="dialog">
+  <div id="dstars"></div><div id="dtitle"></div><div id="dsub"></div>
+  <button class="bigbtn" id="dnext" style="font-size:5vmin">NEXT ➜</button>
+</div></div>
+<div id="toast"></div>
+
+<script>
+'use strict';
+/* ================= DATA ================= */
+const WORLDS = [
+  {name:'Puppy Park', emoji:'🐶', concept:'Put steps in order!', goal:'🏠', obstacle:'🌳', bg:'linear-gradient(160deg,#8fd14f,#5cb85c)', tile:'#bfe89b', need:0},
+  {name:'Space',      emoji:'🚀', concept:'Big blocks = loops!', goal:'🛸', obstacle:'🪨', bg:'linear-gradient(160deg,#2b2d63,#1a1b3a)', tile:'#4a4e8f', need:12},
+  {name:'Ocean',      emoji:'🐠', concept:'Find the broken block!', goal:'🐚', obstacle:'🪸', bg:'linear-gradient(160deg,#21a0d2,#0b6e99)', tile:'#7fd4ef', need:30},
+  {name:'Jungle',     emoji:'🦜', concept:'Right key for the door!', goal:'🪺', obstacle:'🌴', bg:'linear-gradient(160deg,#2e8b57,#176b3a)', tile:'#8fce8f', need:50},
+  {name:'Word Castle', emoji:'🏰', concept:'Read the word blocks!', goal:'👑', obstacle:'🧱', bg:'linear-gradient(160deg,#8e6fc0,#5b3a8e)', tile:'#cdb6e8', need:65},
+];
+const TOK = {
+  R:{dx:1,dy:0,n:1,icon:'➡️',word:'RIGHT'}, L:{dx:-1,dy:0,n:1,icon:'⬅️',word:'LEFT'}, U:{dx:0,dy:-1,n:1,icon:'⬆️',word:'UP'}, D:{dx:0,dy:1,n:1,icon:'⬇️',word:'DOWN'},
+  R2:{dx:1,dy:0,n:2,icon:'➡️',m:'×2',word:'RIGHT ×2'}, R3:{dx:1,dy:0,n:3,icon:'➡️',m:'×3',word:'RIGHT ×3'},
+  L2:{dx:-1,dy:0,n:2,icon:'⬅️',m:'×2',word:'LEFT ×2'}, L3:{dx:-1,dy:0,n:3,icon:'⬅️',m:'×3',word:'LEFT ×3'},
+  D2:{dx:0,dy:1,n:2,icon:'⬇️',m:'×2',word:'DOWN ×2'}, D3:{dx:0,dy:1,n:3,icon:'⬇️',m:'×3',word:'DOWN ×3'},
+  U2:{dx:0,dy:-1,n:2,icon:'⬆️',m:'×2',word:'UP ×2'}, U3:{dx:0,dy:-1,n:3,icon:'⬆️',m:'×3',word:'UP ×3'},
+  K1:{key:1,icon:'🔑',bgc:'#ff6b6b',word:'RED KEY'}, K2:{key:2,icon:'🔑',bgc:'#4dabf7',word:'BLUE KEY'},
+};
+/* grid chars: . open  # obstacle  S start  G goal  g gem  1 red door  2 blue door */
+/*LEVELS_START*/
+const LEVELS = [
+ // World 1 — Sequences
+ {w:0, grid:['...','SgG','...'], pal:['R'], slots:4},
+ {w:0, grid:['S..','...','g.G'], pal:['R','D'], slots:6},
+ {w:0, grid:['S...','..#.','.g..','...G'], pal:['R','D'], slots:8},
+ {w:0, grid:['..G','#g#','S..'], pal:['R','U'], slots:6},
+ {w:0, grid:['S.#.','.g..','#..#','..gG'], pal:['R','D'], slots:9},
+ {w:0, grid:['S...','###.','.g..','.###','...G'], pal:['R','D','L'], slots:14},
+ {w:0, grid:['..#g.','S.#..','..#.#','.....','##.#G'], pal:['R','D','U'], slots:13},
+ {w:0, grid:['S.#..','.g#.g','..#..','#...#','..#.G'], pal:['R','D','U','L'], slots:14},
+ // World 2 — Loops
+ {w:1, grid:['....','SggG','....'], pal:['R','R3'], slots:2},
+ {w:1, grid:['.S.','.g.','.g.','.G.'], pal:['D','D3'], slots:2},
+ {w:1, grid:['Sgg.','...g','...G'], pal:['R3','D2','D'], slots:3},
+ {w:1, grid:['S..#','g.##','g...','G###'], pal:['D3','R3','D'], slots:2},
+ {w:1, grid:['Sg.#.','#.g..','#.gG#'], pal:['R2','D2','R','D'], slots:4},
+ {w:1, grid:['S.g.','###g','###.','G.g.'], pal:['R3','D3','L3','R'], slots:3},
+ {w:1, grid:['Sgg..','###g.','...g.','.##..','...gG'], pal:['R3','D3','R','D'], slots:5},
+ {w:1, grid:['S.g##','##.##','##g.g','####.','####G'], pal:['R2','D2','R','D'], slots:4},
+ // World 3 — Debugging (pre = program with ONE wrong block)
+ {w:2, grid:['...','SgG','...'], pal:['R','U','D'], slots:3, pre:['R','U']},
+ {w:2, grid:['S..','.g.','..G'], pal:['R','D','L'], slots:5, pre:['R','D','L','D']},
+ {w:2, grid:['S.g.','....','..gG'], pal:['R','D','U'], slots:6, pre:['R','R','U','D','R']},
+ {w:2, grid:['..G','#g#','S..'], pal:['R','U','D'], slots:5, pre:['R','U','D','R']},
+ {w:2, grid:['S.#.','.g..','#..#','..gG'], pal:['R','D','L'], slots:8, pre:['D','R','D','U','R','R']},
+ {w:2, grid:['....','SggG','....'], pal:['R','R2','R3','D'], slots:2, pre:['R2']},
+ {w:2, grid:['Sgg.','...g','...G'], pal:['R3','R2','D2'], slots:3, pre:['R2','D2']},
+ {w:2, grid:['S.g.','###g','###.','G.g.'], pal:['R3','D3','L3','R'], slots:3, pre:['R3','D3','R']},
+ // World 4 — Conditionals (keys & doors)
+ {w:3, grid:['...','S1G','...'], pal:['K1','K2','R'], slots:4},
+ {w:3, grid:['.S.','.g.','.2.','.G.'], pal:['K1','K2','D'], slots:5},
+ {w:3, grid:['S.1g','###.','..G.'], pal:['K1','K2','R','D','L'], slots:8},
+ {w:3, grid:['S.2g','###.','.G..'], pal:['K1','K2','R','D','L'], slots:9},
+ {w:3, grid:['S1.','.#1','..G'], pal:['K1','K2','R','D'], slots:6},
+ {w:3, grid:['.....','S1g2G','.....'], pal:['K1','K2','R'], slots:8},
+ {w:3, grid:['S.1..','.###g','.2...','.###.','....G'], pal:['K1','K2','R','D'], slots:10},
+ {w:3, grid:['Sgg1.','###g#','###2#','###.#','###.G'], pal:['K1','K2','R3','D2','R','D'], slots:8},
+ // World 5 — Word Castle (word blocks + Brilliant-style predict-the-output)
+ {w:4, words:true, grid:['S.g.','...#','..gG'], pal:['R','D'], slots:7},
+ {w:4, words:true, predict:true, grid:['S..','...','...'], pre:['R','R','D'], slots:3},
+ {w:4, words:true, grid:['Sgg.','###g','###g','###G'], pal:['R3','D3','R','D'], slots:2},
+ {w:4, words:true, predict:true, grid:['S...','....','....','....'], pre:['R3','D2'], slots:2},
+ {w:4, words:true, grid:['S...','.##.','g..G'], pal:['R','D','U'], slots:6, pre:['D','D','R','R','U']},
+ {w:4, words:true, grid:['S.1.','##g#','...G'], pal:['K1','K2','R','D'], slots:7},
+ {w:4, words:true, predict:true, grid:['S...','....','....','....'], pre:['D2','R3','U'], slots:3},
+ {w:4, words:true, grid:['S.1gg','####.','...2.','.####','...G.'], pal:['K1','K2','R3','L3','D2','R','L'], slots:10},
+];
+/*LEVELS_END*/
+
+/* ================= STATE ================= */
+const DEF = {stars:{}, gems:0, skin:'🐶', mute:false, streak:0};
+let S; try { S = Object.assign({},DEF,JSON.parse(localStorage.getItem('codequest')||'{}')); } catch(e){ S = Object.assign({},DEF); }
+function save(){ try{ localStorage.setItem('codequest',JSON.stringify(S)); }catch(e){} }
+const SKINS = [['🐶',0],['🐱',10],['🦊',25],['🤖',45],['🦄',70],['🐲',100]];
+const $ = id => document.getElementById(id);
+function totalStars(){ return Object.values(S.stars).reduce((a,b)=>a+b,0); }
+
+/* ================= AUDIO ================= */
+let AC=null;
+function tone(f,d,t,delay=0,type='sine',vol=.18){ if(S.mute) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==='suspended') AC.resume();
+  const o=AC.createOscillator(),g=AC.createGain(); o.type=type; o.frequency.value=f; o.connect(g); g.connect(AC.destination);
+  const st=AC.currentTime+delay; g.gain.setValueAtTime(0,st); g.gain.linearRampToValueAtTime(vol,st+.02); g.gain.exponentialRampToValueAtTime(.001,st+d);
+  o.start(st); o.stop(st+d+.05);}catch(e){} }
+const sfx = {
+  tap:()=>tone(500,.08,0,0,'triangle'), step:()=>tone(620,.07,0,0,'triangle'),
+  gem:()=>{tone(1100,.12);tone(1500,.18,0,.08);},
+  bonk:()=>tone(140,.3,0,0,'sawtooth',.12),
+  win:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.25,0,i*.12));},
+  star:()=>{tone(880,.15);tone(1320,.25,0,.1);},
+  door:()=>{tone(700,.1);tone(900,.15,0,.09);}
+};
+function toggleMute(){ S.mute=!S.mute; $('mutebtn').textContent=S.mute?'🔇':'🔊'; save(); }
+
+/* ================= NAV ================= */
+function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); $(id).classList.add('active');
+  if(id==='home') renderHome(); if(id==='map') renderMap(); if(id==='skins') renderSkins(); }
+function renderHome(){ $('heroChar').textContent=S.skin; $('hStars').textContent='⭐ '+totalStars(); $('hGems').textContent='💎 '+S.gems; }
+function toast(t){ const el=$('toast'); el.textContent=t; el.style.display='block'; clearTimeout(el._t); el._t=setTimeout(()=>el.style.display='none',2200); }
+
+function renderSkins(){ const row=$('skinrow'); row.innerHTML='';
+  SKINS.forEach(([em,price])=>{ const d=document.createElement('div'); const owned=S.gems>=price;
+    d.className='skin'+(S.skin===em?' sel':'')+(owned?'':' locked'); d.textContent=em;
+    if(!owned){ const p=document.createElement('div'); p.className='price'; p.textContent='💎'+price; d.appendChild(p); }
+    d.onclick=()=>{ if(owned){ S.skin=em; save(); sfx.tap(); renderSkins(); } else { sfx.bonk(); toast('Collect 💎'+price+' to unlock!'); } };
+    row.appendChild(d); });
+}
+
+function worldUnlocked(w){ return totalStars()>=WORLDS[w].need; }
+function renderMap(){ $('mStars').textContent='⭐ '+totalStars(); $('mGems').textContent='💎 '+S.gems;
+  const c=$('worlds'); c.innerHTML='';
+  WORLDS.forEach((W,w)=>{ const div=document.createElement('div'); const un=worldUnlocked(w);
+    div.className='world'+(un?'':' locked'); div.style.background=W.bg;
+    let h=`<div class="whead"><span class="wemoji">${W.emoji}</span><div><div class="wname">${W.name}</div><div class="wconcept">${W.concept}</div></div>`;
+    h+= un?'<span class="wlock">✓ Open</span>':`<span class="wlock">🔒 ⭐${W.need}</span>`; h+='</div><div class="lvlrow">';
+    LEVELS.forEach((L,i)=>{ if(L.w!==w) return; const st=S.stars[i]||0; const open=un&&isOpen(i);
+      h+=`<div class="lvl ${st?'done':''} ${open?'':'lockedlvl'}" onclick="startLevel(${i})">${numInWorld(i)}<span class="st">${'⭐'.repeat(st)||(open?'·':'🔒')}</span></div>`; });
+    h+='</div>'; div.innerHTML=h; c.appendChild(div); });
+}
+function numInWorld(i){ return i - LEVELS.findIndex(x=>x.w===LEVELS[i].w) + 1; }
+function isOpen(i){ const L=LEVELS[i]; const first=LEVELS.findIndex(x=>x.w===L.w);
+  if(i===first) return true; if(S.stars[i]) return true;
+  // open if previous done, or the one before that done (skip gap)
+  return !!S.stars[i-1] || (i-2>=first && !!S.stars[i-2]);
+}
+function playAdaptive(){ // first open-but-unsolved level in lowest unlocked world
+  for(let i=0;i<LEVELS.length;i++){ if(!S.stars[i] && worldUnlocked(LEVELS[i].w) && isOpen(i)) return startLevel(i); }
+  // everything done → free replay of last
+  startLevel(LEVELS.length-1);
+}
+
+/* ================= GAME ================= */
+let cur=null; // {idx, L, prog[], pos, attempts, running, sel, hintLevel, guess}
+function startLevel(idx){ const L=LEVELS[idx]; if(!worldUnlocked(L.w)||!isOpen(idx)){ sfx.bonk(); return; }
+  cur={idx, L, prog:(L.pre?[...L.pre]:[]), attempts:0, running:false, sel:-1, hintLevel:0, guess:null};
+  show('game'); const W=WORLDS[L.w];
+  $('game').style.background=W.bg; $('gworld').textContent=`${W.emoji} ${W.name} ${numInWorld(idx)}`;
+  $('gGems').textContent='💎 '+S.gems; $('mutebtn').textContent=S.mute?'🔇':'🔊';
+  $('msg').textContent = L.predict ? 'Read the blocks 🤔 Where will it land? Tap that square!'
+    : L.pre ? 'Oh no, one block is broken! Tap it, then tap the right one.' : W.concept;
+  buildBoard(); buildPalette(); renderProgram(); placeAvatar(startPos(),false);
+}
+function startPos(){ const g=cur.L.grid; for(let y=0;y<g.length;y++){ const x=g[y].indexOf('S'); if(x>=0) return {x,y}; } }
+function tileAt(x,y){ const g=cur.L.grid; if(y<0||y>=g.length||x<0||x>=g[0].length) return '#'; return g[y][x]; }
+
+function buildBoard(){ const L=cur.L, W=WORLDS[L.w], g=L.grid, rows=g.length, cols=g[0].length;
+  const wrap=$('boardwrap'); const avail=Math.min(wrap.clientWidth-20, wrap.clientHeight-10);
+  const ts=Math.floor(Math.min(avail/cols, avail/rows)); document.documentElement.style.setProperty('--ts',ts+'px');
+  document.documentElement.style.setProperty('--bs',Math.min(64,Math.floor(window.innerWidth/8))+'px');
+  const b=$('board'); b.innerHTML=''; b.style.gridTemplateColumns=`repeat(${cols},var(--ts))`;
+  b.style.background='rgba(0,0,0,.18)';
+  cur.gemsLeft=new Set();
+  for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){ const c=g[y][x]; const t=document.createElement('div');
+    t.className='tile'; t.id=`t${x}_${y}`; t.style.background=W.tile;
+    if(c==='#'){ t.textContent=W.obstacle; t.style.background='rgba(0,0,0,.12)'; }
+    else if(c==='G'){ t.textContent=W.goal; t.style.background='#ffe9a8'; }
+    else if(c==='g'){ t.innerHTML='<span class="gemtile">💎</span>'; cur.gemsLeft.add(x+'_'+y); }
+    else if(c==='1'){ t.textContent='🚪'; t.style.background='#ff6b6b'; }
+    else if(c==='2'){ t.textContent='🚪'; t.style.background='#4dabf7'; }
+    if(L.predict && c!=='#'){ t.classList.add('tappable');
+      t.onclick=()=>{ if(cur.running) return; sfx.tap(); cur.guess={x,y}; markGuess(); }; }
+    b.appendChild(t); }
+  const av=document.createElement('div'); av.id='avatar'; av.innerHTML=S.skin; b.appendChild(av);
+  if(L.predict && cur.guess) markGuess();
+}
+function markGuess(){ document.querySelectorAll('.guessmark').forEach(m=>m.remove());
+  if(!cur.guess) return; const t=$(`t${cur.guess.x}_${cur.guess.y}`); if(!t) return;
+  const m=document.createElement('div'); m.className='guessmark'; m.textContent='📍'; t.appendChild(m); }
+function placeAvatar(p,animate=true){ const av=$('avatar'); if(!animate) av.style.transition='none';
+  const t=$(`t${p.x}_${p.y}`); av.style.left=t.offsetLeft+'px'; av.style.top=t.offsetTop+'px';
+  if(!animate) requestAnimationFrame(()=>av.style.transition='');
+  cur.pos={...p}; }
+function setKeyBadge(k){ const av=$('avatar');
+  av.innerHTML=S.skin+(k?`<span class="keybadge" style="filter:drop-shadow(0 0 .5vmin ${k===1?'#ff6b6b':'#4dabf7'}) saturate(2)">🔑</span>`:''); }
+
+function buildPalette(){ const p=$('palette'); p.innerHTML='';
+  if(cur.L.predict){ p.innerHTML='<div style="font-size:3.4vmin;font-weight:800;color:#1d3557">Tap a square to place 📍 then press ▶</div>'; return; }
+  cur.L.pal.forEach(tok=>{ p.appendChild(makeBlock(tok,false)); });
+}
+function makeBlock(tok,inProg,progIdx){ const T=TOK[tok]; const d=document.createElement('div');
+  d.className='block'+(inProg?' inprog':'')+(cur.L.words?' word':'')+(cur.L.words&&T.key?' keyblock':'');
+  d.dataset.tok=tok; if(inProg) d.dataset.idx=progIdx;
+  if(cur.L.words) d.innerHTML=`<span>${T.word}</span>`;
+  else d.innerHTML=`<span>${T.icon}</span>`+(T.m?`<span class="mult">${T.m}</span>`:'');
+  if(T.bgc) d.style.background=T.bgc;
+  d.onclick=()=>{ if(cur.running||cur.L.predict) return; sfx.tap();
+    if(inProg){ // select-or-remove
+      if(cur.sel===progIdx){ cur.prog.splice(progIdx,1); cur.sel=-1; }
+      else cur.sel=progIdx;
+      renderProgram();
+    } else {
+      if(cur.sel>=0){ cur.prog[cur.sel]=tok; cur.sel=-1; }
+      else { if(cur.prog.length>=cur.L.slots){ sfx.bonk();
+          toast(cur.L.pal.some(t=>TOK[t].m)?'No more room! Try the BIG ×2 ×3 blocks 💡':'No more room! Tap a block to remove it.'); return; }
+        cur.prog.push(tok); }
+      renderProgram();
+    } };
+  return d;
+}
+function renderProgram(){ const pr=$('program'); pr.innerHTML='';
+  cur.prog.forEach((tok,i)=>{ const b=makeBlock(tok,true,i); if(cur.sel===i) b.classList.add('sel'); pr.appendChild(b); });
+  for(let i=cur.prog.length;i<cur.L.slots;i++){ const s=document.createElement('div'); s.className='slot'; pr.appendChild(s); }
+  applyHint();
+}
+function clearProgram(){ if(cur.running) return; sfx.tap();
+  if(cur.L.predict){ cur.guess=null; markGuess(); return; }
+  cur.prog=cur.L.pre?[...cur.L.pre]:[]; cur.sel=-1; renderProgram(); }
+
+/* -------- run -------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function stopRun(){ if(cur) cur.running=false; }
+async function runProgram(){ if(!cur||cur.running) return; if(!cur.prog.length){ toast('Add some blocks first! 👇'); return; }
+  if(cur.L.predict && !cur.guess){ toast('First tap the square where it will land! 📍'); return; }
+  cur.running=true; cur.sel=-1; renderProgram(); $('msg').textContent='';
+  // reset board state
+  buildBoard(); placeAvatar(startPos(),false); let key=0; setKeyBadge(0); let collected=[];
+  const blocks=[...$('program').children];
+  let ok=true, reason='';
+  outer:
+  for(let i=0;i<cur.prog.length;i++){ if(!cur.running) return;
+    blocks.forEach(b=>b.classList&&b.classList.remove('running')); if(blocks[i]) blocks[i].classList.add('running');
+    const T=TOK[cur.prog[i]];
+    if(T.key){ key=T.key; setKeyBadge(key); sfx.door(); await sleep(420); continue; }
+    for(let s=0;s<T.n;s++){ if(!cur.running) return;
+      const nx=cur.pos.x+T.dx, ny=cur.pos.y+T.dy; const c=tileAt(nx,ny);
+      if(c==='#'){ ok=false; reason='bonk'; break outer; }
+      if(c==='1'||c==='2'){ const need=c==='1'?1:2;
+        if(key!==need){ ok=false; reason=need===1?'redkey':'bluekey'; break outer; }
+        const t=$(`t${nx}_${ny}`); t.textContent='✨'; t.style.background=WORLDS[cur.L.w].tile; sfx.door(); }
+      placeAvatar({x:nx,y:ny}); sfx.step(); await sleep(330);
+      const gk=nx+'_'+ny;
+      if(cur.gemsLeft.has(gk)){ cur.gemsLeft.delete(gk); collected.push(gk); $(`t${nx}_${ny}`).innerHTML=''; sfx.gem(); spark(nx,ny); }
+      if(tileAt(nx,ny)==='G'){ win(collected.length); return; }
+    }
+  }
+  blocks.forEach(b=>b.classList&&b.classList.remove('running'));
+  cur.running=false; cur.attempts++;
+  if(cur.L.predict && ok){ // program finished — check the guess
+    if(cur.pos.x===cur.guess.x && cur.pos.y===cur.guess.y){ cur.attempts--; win(collected.length); return; }
+    sfx.bonk(); $('msg').textContent='It landed somewhere else! 👀 Watch again and move your 📍';
+    setTimeout(()=>{ if(cur&&!cur.running){ buildBoard(); placeAvatar(startPos(),false); setKeyBadge(0); applyHint(); } },1600);
+    adaptOnFail(); return;
+  }
+  if(!ok){ const av=$('avatar'); av.classList.add('shake'); sfx.bonk(); setTimeout(()=>av.classList.remove('shake'),600);
+    $('msg').textContent = reason==='redkey' ? 'That door needs the RED key! 🔑' : reason==='bluekey' ? 'That door needs the BLUE key! 🔑' : 'Bonk! Try a different way 💪';
+  } else { sfx.bonk(); $('msg').textContent='Almost! Not home yet — add more blocks! 🧐'; }
+  setTimeout(()=>{ if(cur&&!cur.running){ buildBoard(); placeAvatar(startPos(),false); setKeyBadge(0); applyHint(); } },1100);
+  adaptOnFail();
+}
+function spark(x,y){ const t=$(`t${x}_${y}`); if(!t) return; const s=document.createElement('div');
+  s.textContent='✨'; s.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;animation:pop .5s'; t.appendChild(s); setTimeout(()=>s.remove(),500); }
+
+/* -------- win + adaptive -------- */
+function win(gemCount){ cur.running=false; sfx.win(); confetti();
+  const att=cur.attempts+1;
+  let stars = att===1?3:att===2?2:1; if(cur.hintLevel>=3) stars=Math.min(stars,1);
+  const prev=S.stars[cur.idx]||0; if(stars>prev) S.stars[cur.idx]=stars;
+  const gemBonus=gemCount; S.gems+=gemBonus + (stars===3?1:0);
+  // adaptive streak
+  if(stars===3 && cur.hintLevel===0) S.streak++; else S.streak=0;
+  save(); $('gGems').textContent='💎 '+S.gems;
+  $('dstars').innerHTML='⭐'.repeat(stars)+'<span class="dim">'+'⭐'.repeat(3-stars)+'</span>';
+  $('dtitle').textContent=['','Good job!','Great job!','AMAZING!'][stars];
+  $('dsub').textContent=(gemBonus?`+${gemBonus} 💎 collected! `:'')+(stars===3?'+1 💎 bonus!':'');
+  for(let i=1;i<=stars;i++) setTimeout(sfx.star,i*350);
+  $('dnext').onclick=()=>{ $('overlay').classList.remove('show'); nextAfterWin(); };
+  $('overlay').classList.add('show');
+}
+function nextAfterWin(){ const i=cur.idx; const w=LEVELS[i].w;
+  let next=i+1;
+  if(S.streak>=2 && LEVELS[i+2] && LEVELS[i+2].w===w && !S.stars[i+1]){ next=i+2; S.streak=0; save(); toast('🚀 Super coder! Skipped a level!'); }
+  if(LEVELS[next] && worldUnlocked(LEVELS[next].w)) startLevel(next);
+  else if(LEVELS[next]){ toast(`Collect ⭐${WORLDS[LEVELS[next].w].need} to open ${WORLDS[LEVELS[next].w].name}!`); show('map'); }
+  else { toast('You finished EVERYTHING! 🏆'); show('map'); }
+}
+function adaptOnFail(){ const a=cur.attempts; S.streak=0;
+  if(cur.L.predict){
+    if(a===2){ cur.hintLevel=2; toast('💡 The glowing path shows the way!'); }
+    if(a>=3){ cur.hintLevel=3; toast('💡 Follow the path to the very end!'); }
+    return; // applyHint runs after the board resets
+  }
+  if(a===2){ cur.hintLevel=1; toast('💡 Hint: a block is glowing!'); }
+  if(a===3){ cur.hintLevel=2; toast('💡 Follow the glowing path!'); }
+  if(a>=4 && !cur.helperDone){ cur.hintLevel=3; cur.helperDone=true; helperFill(); toast('🤝 I built the first part for you!'); }
+  applyHint();
+}
+function simulateProg(){ // expand cur.prog into visited positions (predict levels: no walls hit by design)
+  let p=startPos(); const visited=[];
+  for(const tok of cur.prog){ const T=TOK[tok]; if(T.key) continue;
+    for(let s=0;s<T.n;s++){ const nx=p.x+T.dx, ny=p.y+T.dy; if(tileAt(nx,ny)==='#') return visited; p={x:nx,y:ny}; visited.push({...p}); } }
+  return visited;
+}
+function solveLevel(){ // BFS over (x,y,key) ignoring gems → list of single moves (palette-restricted dirs)
+  const g=cur.L.grid, R=g.length, C=g[0].length, s=startPos();
+  const dirs=new Set(cur.L.pal.filter(t=>!TOK[t].key).map(t=>t[0]));
+  const seen=new Set(), q=[[s.x,s.y,0,[]]]; seen.add(s.x+','+s.y+',0');
+  while(q.length){ const [x,y,k,path]=q.shift();
+    if(g[y][x]==='G') return path;
+    const opts=[['R',1,0],['L',-1,0],['D',0,1],['U',0,-1]].filter(o=>dirs.has(o[0]));
+    for(const [d,dx,dy] of opts){ const nx=x+dx,ny=y+dy; if(nx<0||ny<0||ny>=R||nx>=C) continue; const c=g[ny][nx]; if(c==='#') continue;
+      let nk=k;
+      if(c==='1'||c==='2'){ const need=c==='1'?1:2;
+        if(k!==need){ if(cur.L.pal.includes('K'+need)) nk=need; else continue; } }
+      const id=nx+','+ny+','+nk; if(seen.has(id)) continue; seen.add(id);
+      q.push([nx,ny,nk,[...path,{d,key:(nk!==k?nk:0)}]]); }
+  }
+  return null;
+}
+function nextNeededToken(path,pi){ // best palette token for the move at path[pi]
+  if(path[pi].key) return 'K'+path[pi].key;
+  const d=path[pi].d; let run=1;
+  while(pi+run<path.length && path[pi+run].d===d && !path[pi+run].key) run++;
+  for(const cand of [d+'3',d+'2',d]){ if(cur.L.pal.includes(cand) && TOK[cand].n<=run) return cand; }
+  return d;
+}
+function progDeviation(){ // compare kid's program against a solution
+  const path=solveLevel(); if(!path||!path.length) return {};
+  let pi=0, held=0, lastKeyIdx=-1;
+  for(let i=0;i<cur.prog.length;i++){ const tok=cur.prog[i], T=TOK[tok];
+    if(T.key){ held=T.key; lastKeyIdx=i;
+      const upcoming=path.slice(pi).find(s=>s.key);
+      if(!upcoming || upcoming.key!==T.key) return {wrongIdx:i};
+      continue; }
+    for(let s=0;s<T.n;s++){
+      if(!path[pi]||path[pi].d!==tok[0]) return {wrongIdx:i};
+      if(path[pi].key && path[pi].key!==held){ return held? {wrongIdx:lastKeyIdx} : {nextTok:'K'+path[pi].key}; }
+      if(path[pi].key) held=path[pi].key;
+      pi++; } }
+  if(pi>=path.length) return {done:true};
+  return {nextTok:nextNeededToken(path,pi)};
+}
+function applyHint(){ document.querySelectorAll('.block').forEach(b=>b.classList.remove('hintpulse'));
+  document.querySelectorAll('.tile.ghost').forEach(t=>t.classList.remove('ghost'));
+  if(!cur||!cur.hintLevel) return;
+  if(cur.L.predict){ const vis=simulateProg(); if(!vis.length) return;
+    const upto=cur.hintLevel>=3? vis.length : vis.length-1; // level 3 ghosts the landing tile too
+    vis.slice(0,upto).forEach(p=>{ const t=$(`t${p.x}_${p.y}`); if(t) t.classList.add('ghost'); });
+    return; }
+  if(cur.hintLevel>=1){ const dev=progDeviation();
+    if(dev.wrongIdx!==undefined){ const b=[...document.querySelectorAll('#program .block')].find(x=>x.dataset.idx===String(dev.wrongIdx));
+      if(b) b.classList.add('hintpulse'); }
+    else if(dev.nextTok){ const b=[...document.querySelectorAll('#palette .block')].find(x=>x.dataset.tok===dev.nextTok);
+      if(b) b.classList.add('hintpulse'); } }
+  if(cur.hintLevel>=2){ const path=solveLevel(); if(path){ let p=startPos();
+    path.forEach(st=>{ const T=TOK[st.d]; p={x:p.x+T.dx,y:p.y+T.dy}; const t=$(`t${p.x}_${p.y}`); if(t&&tileAt(p.x,p.y)!=='G') t.classList.add('ghost'); }); } }
+}
+function helperFill(){ const path=solveLevel(); if(!path) return;
+  // compress into tokens available in palette, take first half
+  const toks=[]; let i=0;
+  while(i<path.length){ if(path[i].key && cur.L.pal.includes('K'+path[i].key) && !toks.includes('K'+path[i].key)) toks.push('K'+path[i].key);
+    const d=path[i].d; let run=1; while(i+run<path.length&&path[i+run].d===d&&!path[i+run].key) run++;
+    let left=run;
+    while(left>0){ let used=null;
+      for(const cand of [d+'3',d+'2',d]){ if(cur.L.pal.includes(cand)&&TOK[cand].n<=left){ used=cand; break; } }
+      if(!used) used=d; toks.push(used); left-=TOK[used].n; }
+    i+=run; }
+  cur.prog=toks.slice(0,Math.ceil(toks.length/2)); cur.sel=-1; renderProgram();
+}
+
+/* -------- confetti -------- */
+function confetti(){ const colors=['#ffd23f','#ff6b6b','#4dabf7','#34d399','#c084fc'];
+  for(let i=0;i<36;i++){ const c=document.createElement('div'); c.className='confetti';
+    c.style.background=colors[i%5]; c.style.left=Math.random()*100+'%'; c.style.top='-3vmin';
+    c.style.borderRadius=Math.random()>.5?'50%':'0';
+    document.body.appendChild(c);
+    const fall=c.animate([{transform:`translateY(0) rotate(0)`,opacity:1},{transform:`translateY(110vh) rotate(${360+Math.random()*720}deg)`,opacity:.7}],
+      {duration:1800+Math.random()*1500,easing:'cubic-bezier(.2,.6,.4,1)'});
+    fall.onfinish=()=>c.remove(); }
+}
+
+/* ================= INIT ================= */
+window.addEventListener('resize',()=>{ if($('game').classList.contains('active')&&cur&&!cur.running){ buildBoard(); placeAvatar(cur.pos||startPos(),false); renderProgram(); } });
+renderHome();
+if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('./sw.js').catch(()=>{}); }
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "Code Quest",
+  "short_name": "Code Quest",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#7ec8ff",
+  "theme_color": "#7ec8ff",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
